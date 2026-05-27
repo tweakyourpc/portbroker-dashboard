@@ -1,27 +1,12 @@
 #!/usr/bin/env sh
+# This standalone package has merged into portbroker.
+# Existing installation commands are forwarded to the unified installer.
 set -eu
 
-REPOSITORY="${PORTBROKER_DASHBOARD_REPOSITORY:-https://raw.githubusercontent.com/tweakyourpc/portbroker-dashboard/main}"
-INSTALL_DIR="${PORTBROKER_DASHBOARD_INSTALL_DIR:-${XDG_DATA_HOME:-"$HOME/.local/share"}/portbroker-dashboard}"
+INSTALLER_URL="https://raw.githubusercontent.com/tweakyourpc/portbroker/main/install.sh"
+TMP_FILE="${TMPDIR:-/tmp}/portbroker-installer.$$"
+trap 'rm -f "$TMP_FILE"' EXIT HUP INT TERM
 
-command -v python3 >/dev/null 2>&1 || {
-  printf '%s\n' "python3 is required." >&2
-  exit 1
-}
-command -v portbroker >/dev/null 2>&1 || {
-  printf '%s\n' "portbroker is required: https://github.com/tweakyourpc/portbroker" >&2
-  exit 1
-}
-command -v curl >/dev/null 2>&1 || {
-  printf '%s\n' "curl is required." >&2
-  exit 1
-}
-
-mkdir -p "$INSTALL_DIR"
-curl -fsSL "$REPOSITORY/server.py" -o "$INSTALL_DIR/server.py"
-curl -fsSL "$REPOSITORY/dashboard.html" -o "$INSTALL_DIR/dashboard.html"
-chmod +x "$INSTALL_DIR/server.py"
-
-printf '%s\n' "Installed portbroker-dashboard in $INSTALL_DIR"
-printf '%s\n' "Start it with:"
-printf '%s\n' "PORT=\$(portbroker get --name portbroker-dashboard 2>/dev/null || portbroker alloc --name portbroker-dashboard --persistent) python3 \"$INSTALL_DIR/server.py\" --host 0.0.0.0 --port \"\$PORT\""
+printf '%s\n' "portbroker-dashboard has merged into portbroker; installing the unified bundle."
+curl -fsSL "$INSTALLER_URL" -o "$TMP_FILE"
+sh "$TMP_FILE" "$@"
